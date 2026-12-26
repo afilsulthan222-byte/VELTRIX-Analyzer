@@ -143,6 +143,19 @@ SKILL_CATALOG: Dict[str, Dict[str, object]] = {
         "question": "Name three Linux commands you use to inspect files, running processes, or logs.",
         "keywords": ["ls", "grep", "ps", "tail", "cat", "chmod", "logs", "find"],
     },
+    # Mechanical, Civil, Electrical, Data & Commerce universal domain skills
+    "CAD": {"category": "Mechanical Engineering", "synonyms": ["cad", "solidworks", "autocad", "catia", "creo"], "question": "Explain parametric modeling in CAD.", "keywords": ["constraint", "dimension", "assembly", "sketch"]},
+    "Thermodynamics": {"category": "Mechanical Engineering", "synonyms": ["thermodynamics", "heat transfer"], "question": "State the first and second laws of thermodynamics.", "keywords": ["energy", "entropy", "heat", "work"]},
+    "Fluid Mechanics": {"category": "Mechanical Engineering", "synonyms": ["fluid mechanics", "hydraulics", "cfd"], "question": "What does Reynolds number indicate?", "keywords": ["laminar", "turbulent", "viscosity", "flow"]},
+    "Machine Design": {"category": "Mechanical Engineering", "synonyms": ["machine design", "engineering mechanics", "manufacturing"], "question": "Explain factor of safety in machine design.", "keywords": ["stress", "load", "failure", "safety"]},
+    "Structural Engineering": {"category": "Civil Engineering", "synonyms": ["structural engineering", "structural analysis", "staad.pro", "revit"], "question": "Compare shear force and bending moment.", "keywords": ["beam", "load", "shear", "moment"]},
+    "Surveying": {"category": "Civil Engineering", "synonyms": ["surveying", "geotechnical engineering", "quantity surveying", "construction technology", "building materials"], "question": "What is leveling in surveying?", "keywords": ["elevation", "benchmark", "level", "site"]},
+    "Circuit Theory": {"category": "Electrical & Electronics", "synonyms": ["circuit theory", "electrical machines", "power systems", "analog electronics", "digital electronics"], "question": "State Kirchhoff's voltage and current laws.", "keywords": ["loop", "node", "current", "voltage"]},
+    "Embedded Systems": {"category": "Electrical & Electronics", "synonyms": ["embedded systems", "microcontrollers", "arduino", "vlsi", "pcb design", "matlab"], "question": "How do interrupts help microcontrollers?", "keywords": ["interrupt", "isr", "timer", "latency"]},
+    "Statistics": {"category": "Data Science & AI", "synonyms": ["statistics", "probability", "hypothesis testing"], "question": "What is a p-value?", "keywords": ["null", "significance", "distribution"]},
+    "Data Visualization": {"category": "Data Science & AI", "synonyms": ["data visualization", "matplotlib", "seaborn", "plotly", "power bi", "tableau"], "question": "How do you choose the right chart type?", "keywords": ["trend", "distribution", "comparison", "clarity"]},
+    "Accounting": {"category": "Business & Commerce", "synonyms": ["accounting", "financial management", "financial analysis", "economics"], "question": "Explain the difference between revenue and cash flow.", "keywords": ["accrual", "cash", "income", "balance"]},
+    "Excel": {"category": "Business & Commerce", "synonyms": ["excel", "spreadsheets", "business analytics", "marketing", "business communication", "management"], "question": "How do Pivot Tables summarize data?", "keywords": ["aggregate", "filter", "rows", "columns"]},
 }
 
 

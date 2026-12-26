@@ -33,12 +33,12 @@ export function Navbar() {
           >
             How It Works
           </a>
-          <a
-            href="/#scoring"
+          <Link
+            to="/scoring"
             className="text-sm font-medium text-[#475569] transition-colors hover:text-[#1D63ED]"
           >
             Scoring
-          </a>
+          </Link>
           <button
             type="button"
             onClick={openVela}
@@ -91,13 +91,13 @@ export function Navbar() {
             >
               How It Works
             </a>
-            <a
-              href="/#scoring"
+            <Link
+              to="/scoring"
               onClick={() => setMenuOpen(false)}
               className="rounded-lg px-3 py-2.5 text-sm font-medium text-[#334155] hover:bg-[#F4F6F9] hover:text-[#1D63ED]"
             >
               Scoring
-            </a>
+            </Link>
             <button
               type="button"
               onClick={() => {

@@ -325,3 +325,116 @@ def test_multi_career_20_roadmaps_independent_progress_and_vela(client):
     assert "ai engineer" in v2.json()["reply"].lower()
 
     assert client.delete("/api/auth/account", headers=headers).status_code == 200
+
+
+def test_universal_intelligent_scoring_academic_admin_and_vela(client):
+    # 1. Education options & dynamic subjects across domains
+    edu = client.get("/api/scoring/education-options").json()
+    domain_names = {d["name"] for d in edu["domains"]}
+    assert "Mechanical Engineering" in domain_names
+    assert "Civil Engineering" in domain_names
+    assert "Electrical & Electronics Engineering" in domain_names
+    assert "Business & Commerce" in domain_names
+
+    # 2. Distinct scoring profiles for CS, Mechanical, Civil, Electrical, Business
+    for slug in ["frontend-developer", "data-scientist", "mechanical-engineer", "civil-engineer", "electrical-engineer", "business-analyst"]:
+        prof = client.get(f"/api/scoring/profiles/{slug}")
+        assert prof.status_code == 200
+    assert (
+        client.get("/api/scoring/profiles/mechanical-engineer").json()["required_skills"]
+        != client.get("/api/scoring/profiles/frontend-developer").json()["required_skills"]
+    )
+
+    # 3. Demo mode works without login & never returns real user ID
+    demo = client.post(
+        "/api/scoring/calculate",
+        json={
+            "career_slug": "mechanical-engineer",
+            "mode": "demo",
+            "demo_items": [
+                {"skill_name": "Thermodynamics", "group": "required", "status": "Found"},
+                {"skill_name": "CAD", "group": "required", "status": "Unverified"},
+            ],
+        },
+    )
+    assert demo.status_code == 200
+    assert demo.json()["mode"] == "demo"
+    assert demo.json()["skill_match_score"] == 75.0
+
+    # 4. Register User A (Mechanical student) & User B (CS student)
+    reg_a = client.post(
+        "/api/auth/register",
+        json={"full_name": "Mech Student", "email": "mech@example.com", "password": "password123", "consent_given": True},
+    )
+    headers_a = {"Authorization": f"Bearer {reg_a.json()['access_token']}"}
+
+    reg_b = client.post(
+        "/api/auth/register",
+        json={"full_name": "CS Student", "email": "cs@example.com", "password": "password123", "consent_given": True},
+    )
+    headers_b = {"Authorization": f"Bearer {reg_b.json()['access_token']}"}
+
+    # 5. Invalid academic marks rejected (> max_marks)
+    bad_mark = client.post(
+        "/api/scoring/academic",
+        headers=headers_a,
+        json={"subject_name": "Thermodynamics", "internal_marks": 40, "external_marks": 75, "max_marks": 100},
+    )
+    assert bad_mark.status_code == 400
+
+    # Valid marks + custom subject
+    good_mark = client.post(
+        "/api/scoring/academic",
+        headers=headers_a,
+        json={"subject_name": "Thermodynamics", "internal_marks": 25, "external_marks": 60, "max_marks": 100, "grade": "A"},
+    )
+    assert good_mark.status_code == 201
+    assert good_mark.json()["percentage"] == 85.0
+
+    # 6. Build resume with CAD project evidence, then calculate Mechanical Engineer score
+    client.post(
+        "/api/resumes/build",
+        headers=headers_a,
+        json={
+            "title": "Mechanical Resume",
+            "summary": "Mechanical engineering student focused on CAD and Thermodynamics.",
+            "technical_skills": ["Thermodynamics", "CAD", "SolidWorks"],
+            "projects": [{"title": "Gearbox CAD Assembly", "description": "Designed a 3D gearbox in SolidWorks CAD and ran thermal analysis.", "tech_stack": "SolidWorks, CAD"}],
+        },
+    )
+    calc_a = client.post(
+        "/api/scoring/calculate",
+        headers=headers_a,
+        json={"career_slug": "mechanical-engineer", "mode": "real"},
+    )
+    assert calc_a.status_code == 200
+    body_a = calc_a.json()
+    assert body_a["skill_match_score"] > 0
+    assert body_a["academic_score"] == 85.0
+    assert body_a["career_readiness_score"] is not None
+
+    # 7. Cross-user isolation: User B cannot view User A's scoring result
+    assert client.get(f"/api/scoring/results/{body_a['id']}", headers=headers_b).status_code == 404
+
+    # 8. Multi-career comparison & Admin profile upsert
+    comp = client.get("/api/scoring/career-comparison", headers=headers_a, params={"slugs": "mechanical-engineer,civil-engineer"}).json()
+    assert len(comp["items"]) == 2
+
+    admin_p = client.post(
+        "/api/scoring/admin/profiles",
+        headers=headers_a,
+        json={"slug": "robotics-engineer", "career_title": "Robotics Engineer", "domain_name": "Mechanical Engineering", "required_skills": ["Robotics", "CAD", "Python"]},
+    )
+    assert admin_p.status_code == 201
+
+    # 9. VELA explains real scoring & strongest subject
+    v_score = client.post("/api/chat", headers=headers_a, json={"message": "Why is my score low?"})
+    assert v_score.status_code == 200
+    assert "mechanical engineer" in v_score.json()["reply"].lower()
+
+    v_subj = client.post("/api/chat", headers=headers_a, json={"message": "What is my strongest subject?"})
+    assert v_subj.status_code == 200
+    assert "thermodynamics" in v_subj.json()["reply"].lower()
+
+    assert client.delete("/api/auth/account", headers=headers_a).status_code == 200
+    assert client.delete("/api/auth/account", headers=headers_b).status_code == 200

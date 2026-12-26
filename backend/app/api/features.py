@@ -26,8 +26,10 @@ from app.models.entities import (
     Project,
     Resume,
     RoadmapPhase,
+    ScoringResult,
     Skill,
     SkillGap,
+    SubjectAssessment,
     User,
     UserCareerProgress,
     UserCareerSelection,
@@ -366,6 +368,35 @@ def chat_with_vela(
 
     recs_resp = recommend_careers(RecommendationRequest(), current_user=current_user, db=db)
 
+    latest_sr = (
+        db.query(ScoringResult)
+        .filter(ScoringResult.user_id == current_user.id)
+        .order_by(ScoringResult.created_at.desc())
+        .first()
+    )
+    latest_scoring_ctx = (
+        {
+            "career_title": latest_sr.career_title,
+            "skill_match_score": latest_sr.skill_match_score,
+            "career_readiness_score": latest_sr.career_readiness_score,
+            "formula_note": latest_sr.formula_note,
+            "skill_breakdown": latest_sr.skill_breakdown or [],
+            "recommendations": latest_sr.recommendations or [],
+        }
+        if latest_sr
+        else None
+    )
+
+    acad_rows = db.query(SubjectAssessment).filter(SubjectAssessment.user_id == current_user.id).all()
+    academic_ctx = None
+    if acad_rows:
+        sorted_acad = sorted(acad_rows, key=lambda x: x.percentage, reverse=True)
+        academic_ctx = {
+            "overall": round(sum(r.percentage for r in acad_rows) / len(acad_rows), 1),
+            "strongest": {"subject_name": sorted_acad[0].subject_name, "percentage": sorted_acad[0].percentage},
+            "weakest": {"subject_name": sorted_acad[-1].subject_name, "percentage": sorted_acad[-1].percentage},
+        }
+
     user_context = {
         "skills": user_skills,
         "missing_gaps": missing_gaps,
@@ -374,6 +405,8 @@ def chat_with_vela(
         "career_catalog": career_catalog,
         "active_career": active_career_ctx,
         "career_recommendations": recs_resp.get("recommendations", []),
+        "latest_scoring": latest_scoring_ctx,
+        "academic_summary": academic_ctx,
     }
 
     db.add(ChatMessage(session_id=session.id, sender="user", content=payload.message.strip(), mode="user"))

@@ -12,7 +12,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import auth, careers, features, jobs, profile, project_roadmap, resumes, skills
+from app.api import auth, careers, features, jobs, profile, project_roadmap, resumes, scoring, skills
 from app.core.config import get_settings
 from app.core.llm_provider import get_active_ai_mode
 from app.database.seed import seed_initial_data
@@ -64,6 +64,7 @@ app.include_router(features.dashboard_router, prefix="/api")
 app.include_router(project_roadmap.router, prefix="/api")
 app.include_router(careers.router, prefix="/api")
 app.include_router(careers.users_career_router, prefix="/api")
+app.include_router(scoring.router, prefix="/api")
 
 
 @app.get("/api/health", tags=["Health"])

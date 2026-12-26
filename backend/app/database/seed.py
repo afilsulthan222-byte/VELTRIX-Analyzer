@@ -172,8 +172,10 @@ def seed_initial_data(db: Session) -> None:
     db.commit()
 
     from app.data.careers_data import seed_careers
+    from app.data.universal_seed import seed_universal_scoring
 
     seed_careers(db)
+    seed_universal_scoring(db)
 
 
 ROADMAP_PHASES_SEED = [

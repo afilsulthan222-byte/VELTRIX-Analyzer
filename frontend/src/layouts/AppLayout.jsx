@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   BookOpen,
   Briefcase,
+  Calculator,
   Compass,
   FileSearch,
   FileText,
@@ -24,6 +25,7 @@ const NAV_ITEMS = [
   { to: '/careers', label: 'Explore Careers (20)', icon: Compass },
   { to: '/career-dashboard', label: 'Career Dashboard', icon: TrendingUp },
   { to: '/careers/compare', label: 'Compare Careers', icon: GitCompareArrows },
+  { to: '/scoring', label: 'Universal Scoring', icon: Calculator },
   { to: '/resume-builder', label: 'Resume Builder', icon: FileText },
   { to: '/resume-analyser', label: 'Resume Analyser', icon: FileSearch },
   { to: '/jobs', label: 'Job Discovery', icon: Briefcase },

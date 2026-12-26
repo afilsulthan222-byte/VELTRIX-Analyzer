@@ -15,6 +15,7 @@ import { CareerMonthPage } from './pages/careers/CareerMonthPage';
 import { CareerProjectsPage } from './pages/careers/CareerProjectsPage';
 import { CareerDashboardPage } from './pages/careers/CareerDashboardPage';
 import { CareerComparePage } from './pages/careers/CareerComparePage';
+import { ScoringPage } from './pages/ScoringPage';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
 import { DashboardPage } from './pages/DashboardPage';
 import { ResumeBuilderPage } from './pages/ResumeBuilderPage';
@@ -62,6 +63,14 @@ export default function App() {
               element={
                 <PublicShell>
                   <LandingPage />
+                </PublicShell>
+              }
+            />
+            <Route
+              path="/scoring"
+              element={
+                <PublicShell>
+                  <ScoringPage />
                 </PublicShell>
               }
             />

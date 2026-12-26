@@ -47,6 +47,7 @@ NAVIGATION_INTENTS: List[Tuple[List[str], str, str]] = [
     (["explore careers", "all careers", "career list", "browse careers"], "/careers", "Explore Careers"),
     (["compare careers", "career comparison"], "/careers/compare", "Compare Careers"),
     (["career dashboard", "my career progress"], "/career-dashboard", "Career Dashboard"),
+    (["universal scoring", "scoring page", "open scoring"], "/scoring", "Universal Scoring Engine"),
     (["project roadmap", "12 phase", "12-phase", "build roadmap", "phases", "roadmap page"], "/build-roadmap", "12-Phase Project Roadmap"),
     (["dashboard", "home overview", "my overview", "open dashboard"], "/dashboard", "Dashboard"),
     (["career progress", "progress tracker", "my progress", "timeline"], "/progress", "Career Progress"),
@@ -414,6 +415,74 @@ def process_vela_message(
             mode,
             None,
             None,
+        )
+
+    # Scoring & Academic Subject Q&A backed by real DB results
+    if any(k in lower for k in ["why is my", "score low", "explain my score", "scoring result"]):
+        sr = user_context.get("latest_scoring")
+        if sr:
+            missing_list = [b["skill_name"] for b in sr.get("skill_breakdown", []) if b["status"] == "Missing"]
+            unv_list = [b["skill_name"] for b in sr.get("skill_breakdown", []) if b["status"] == "Unverified"]
+            return (
+                f"Here is your actual **{sr['career_title']}** scoring breakdown:\n"
+                f"• **Skill Match Score:** {sr['skill_match_score']}% (`{sr['formula_note']}`)\n"
+                f"• **Career Readiness:** {sr['career_readiness_score']}%\n"
+                f"• **Missing skills:** {', '.join(missing_list[:5]) or 'none'}\n"
+                f"• **Unverified skills:** {', '.join(unv_list[:5]) or 'none'}",
+                current_state,
+                data,
+                False,
+                mode,
+                "/scoring",
+                "Universal Scoring",
+            )
+        return (
+            "You haven't run a Universal Score yet. Open **Universal Scoring** to select your career and calculate your real score.",
+            current_state,
+            data,
+            False,
+            mode,
+            "/scoring",
+            "Universal Scoring",
+        )
+
+    if any(k in lower for k in ["improve my score", "how can i improve"]):
+        sr = user_context.get("latest_scoring")
+        if sr and sr.get("recommendations"):
+            lines = [f"• **{r['skill_name']}** ({r['status']}): {r['action']}" for r in sr["recommendations"][:4]]
+            return (
+                f"Top ways to raise your **{sr['career_title']}** score:\n" + "\n".join(lines),
+                current_state,
+                data,
+                False,
+                mode,
+                "/scoring",
+                "Universal Scoring",
+            )
+
+    if any(k in lower for k in ["strongest subject", "weakest subject", "my subjects", "academic score"]):
+        acad = user_context.get("academic_summary")
+        if acad and acad.get("strongest"):
+            return (
+                f"Based on your entered academic marks:\n"
+                f"• **Strongest subject:** {acad['strongest']['subject_name']} ({acad['strongest']['percentage']}%)\n"
+                f"• **Overall Academic Percentage:** {acad['overall']}%\n"
+                f"• **Needs focus:** {acad['weakest']['subject_name']} ({acad['weakest']['percentage']}%)",
+                current_state,
+                data,
+                False,
+                mode,
+                "/scoring",
+                "Academic Assessment",
+            )
+        return (
+            "You haven't entered any academic subject marks yet. Open **Universal Scoring → Academic Subjects** to record your marks.",
+            current_state,
+            data,
+            False,
+            mode,
+            "/scoring",
+            "Academic Assessment",
         )
 
     # Multi-Career Context Intents (handled with live DB career context)

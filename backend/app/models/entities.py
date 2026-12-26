@@ -495,3 +495,100 @@ class UserProjectProgress(Base):
     completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+# --- Universal Intelligent Scoring & Academic Assessment Models ---
+
+
+class AcademicDomain(Base):
+    __tablename__ = "academic_domains"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(120), unique=True, nullable=False)
+    description: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    skills: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+
+
+class Degree(Base):
+    __tablename__ = "degrees"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(120), unique=True, nullable=False)
+    education_level: Mapped[str] = mapped_column(String(60), default="Undergraduate", nullable=False)
+
+
+class Department(Base):
+    __tablename__ = "departments"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    domain_id: Mapped[int] = mapped_column(ForeignKey("academic_domains.id", ondelete="CASCADE"), nullable=False)
+    degree_id: Mapped[Optional[int]] = mapped_column(ForeignKey("degrees.id", ondelete="SET NULL"), nullable=True)
+    name: Mapped[str] = mapped_column(String(150), unique=True, nullable=False)
+
+
+class AcademicSubject(Base):
+    __tablename__ = "academic_subjects"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    department_id: Mapped[Optional[int]] = mapped_column(ForeignKey("departments.id", ondelete="CASCADE"), nullable=True)
+    domain_name: Mapped[str] = mapped_column(String(120), default="General", nullable=False)
+    name: Mapped[str] = mapped_column(String(150), nullable=False)
+    default_max_marks: Mapped[float] = mapped_column(Float, default=100.0, nullable=False)
+    is_custom: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
+
+class SubjectAssessment(Base):
+    __tablename__ = "subject_assessments"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    subject_name: Mapped[str] = mapped_column(String(150), nullable=False)
+    department_name: Mapped[str] = mapped_column(String(150), default="", nullable=False)
+    internal_marks: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    external_marks: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    total_marks: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    max_marks: Mapped[float] = mapped_column(Float, default=100.0, nullable=False)
+    percentage: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    grade: Mapped[str] = mapped_column(String(20), default="", nullable=False)
+    academic_year: Mapped[str] = mapped_column(String(20), default="", nullable=False)
+    semester: Mapped[str] = mapped_column(String(20), default="", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class ScoringProfile(Base):
+    __tablename__ = "scoring_profiles"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    career_id: Mapped[Optional[int]] = mapped_column(ForeignKey("careers.id", ondelete="CASCADE"), nullable=True)
+    slug: Mapped[str] = mapped_column(String(100), unique=True, index=True, nullable=False)
+    career_title: Mapped[str] = mapped_column(String(150), nullable=False)
+    domain_name: Mapped[str] = mapped_column(String(120), default="General", nullable=False)
+    required_skills: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    preferred_skills: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    required_weight: Mapped[float] = mapped_column(Float, default=0.80, nullable=False)
+    preferred_weight: Mapped[float] = mapped_column(Float, default=0.20, nullable=False)
+    readiness_weights: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    formula_version: Mapped[str] = mapped_column(String(30), default="v2.0-universal", nullable=False)
+
+
+class ScoringResult(Base):
+    __tablename__ = "scoring_results"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    career_id: Mapped[Optional[int]] = mapped_column(ForeignKey("careers.id", ondelete="SET NULL"), nullable=True)
+    career_slug: Mapped[str] = mapped_column(String(100), nullable=False)
+    career_title: Mapped[str] = mapped_column(String(150), nullable=False)
+    skill_match_score: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    career_readiness_score: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    academic_score: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    technical_score: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    project_score: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    experience_score: Mapped[Optional[float]] = mapped_column(Float, default=None, nullable=True)
+    formula_note: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    skill_breakdown: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    readiness_breakdown: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    recommendations: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    inputs_snapshot: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+
