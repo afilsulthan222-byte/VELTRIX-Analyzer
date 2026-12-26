@@ -1,0 +1,33 @@
+/* VELTRIX Design Tokens — Deep Navy, Electric Blue, Cyan, White & Soft Grey */
+:root {
+  --veltrix-navy-950: #07101f;
+  --veltrix-navy-900: #0b1628;
+  --veltrix-navy-800: #12233d;
+  --veltrix-navy-700: #1d3252;
+
+  --veltrix-blue-600: #1d63ed;
+  --veltrix-blue-500: #2563eb;
+  --veltrix-blue-400: #3b82f6;
+  --veltrix-blue-100: #dbeafe;
+  --veltrix-blue-50: #eff6ff;
+
+  --veltrix-cyan-600: #0891b2;
+  --veltrix-cyan-500: #06b6d4;
+  --veltrix-cyan-400: #22d3ee;
+
+  --veltrix-white: #ffffff;
+  --veltrix-grey-50: #f4f6f9;
+  --veltrix-grey-100: #eaf0f6;
+  --veltrix-grey-200: #dce3ec;
+  --veltrix-grey-300: #c3cedb;
+  --veltrix-grey-500: #64748b;
+  --veltrix-grey-600: #475569;
+  --veltrix-grey-700: #334155;
+  --veltrix-grey-900: #0f172a;
+
+  --font-display: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --shadow-card: 0 1px 2px rgba(11, 22, 40, 0.04), 0 8px 24px -12px rgba(11, 22, 40, 0.1);
+  --shadow-elevated: 0 16px 40px -16px rgba(11, 22, 40, 0.18);
+}

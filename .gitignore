@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 node_modules/
 build/
 dist/
@@ -6,3 +7,43 @@ coverage/
 *.log
 .env*
 !.env.example
+=======
+# Environment secrets
+.env
+.env.local
+.env.*.local
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+*.egg-info/
+
+# Database & uploads (never commit user data)
+*.db
+*.sqlite
+*.sqlite3
+backend/data/uploads/
+uploads/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+dist/
+*.log
+npm-debug.log*
+
+# Legacy prototype archive (optional local backup)
+_legacy_prototype/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/settings.json
+>>>>>>> 897880d (VELTRIX Multi-Career Intelligence & 12-Month Roadmap System)
