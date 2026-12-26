@@ -239,7 +239,7 @@ def chat_public_with_vela(payload: Dict[str, Any]) -> Dict[str, Any]:
     current_state = str(payload.get("state") or "welcome")
     collected_data = payload.get("collected_data") if isinstance(payload.get("collected_data"), dict) else {}
 
-    reply, next_state, updated_data, ready_to_save, mode, nav_to, highlight = process_vela_message(
+    reply, next_state, updated_data, ready_to_save, mode, nav_to, highlight, actions = process_vela_message(
         current_state, collected_data, message, {"career_catalog": []}
     )
     if ready_to_save:
@@ -259,6 +259,7 @@ def chat_public_with_vela(payload: Dict[str, Any]) -> Dict[str, Any]:
         "mode": mode,
         "navigate_to": nav_to,
         "highlight_label": highlight,
+        "actions": actions,
     }
 
 
@@ -353,6 +354,14 @@ def chat_with_vela(
                     if any(t.id not in done_ids for t in m.tasks) and not pending_objs:
                         curr_month = m
                         pending_objs = [{"id": t.id, "task_name": t.task_name} for t in m.tasks if t.id not in done_ids]
+            months_map = {
+                m.month_number: {
+                    "title": m.title,
+                    "topics": [tp.topic_name for tp in m.topics],
+                    "tasks": [tk.task_name for tk in m.tasks],
+                }
+                for m in ac.months
+            }
             active_career_ctx = {
                 "id": ac.id,
                 "slug": ac.slug,
@@ -361,6 +370,8 @@ def chat_with_vela(
                 "month_title": curr_month.title if curr_month else "",
                 "pending_tasks": [p["task_name"] for p in pending_objs],
                 "pending_task_objs": pending_objs,
+                "months_map": months_map,
+                "projects": [p.project_name for p in ac.projects],
                 "progress_pct": round((done_tasks / total_tasks) * 100) if total_tasks else 0,
             }
 
@@ -411,7 +422,7 @@ def chat_with_vela(
 
     db.add(ChatMessage(session_id=session.id, sender="user", content=payload.message.strip(), mode="user"))
 
-    reply, next_state, updated_data, ready_to_save, mode, nav_to, highlight = process_vela_message(
+    reply, next_state, updated_data, ready_to_save, mode, nav_to, highlight, actions = process_vela_message(
         session.current_state,
         session.collected_data or {},
         payload.message,
@@ -541,6 +552,7 @@ def chat_with_vela(
         "mode": mode,
         "navigate_to": nav_to,
         "highlight_label": highlight,
+        "actions": actions,
     }
 
 

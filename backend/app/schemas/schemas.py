@@ -171,3 +171,4 @@ class ChatRequest(BaseModel):
     session_id: Optional[int] = None
     message: str = Field(min_length=1, max_length=2000)
     consent_to_save: Optional[bool] = None
+    current_path: Optional[str] = Field(default=None, max_length=200)
